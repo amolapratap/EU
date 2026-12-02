@@ -126,6 +126,25 @@ function extractAdminUserids(item: any): string[] {
   return [];
 }
 
+function AdminUseridsBadge({ item }: { item: any }) {
+  const admins = extractAdminUserids(item);
+  if (admins.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1 text-[10px] text-slate-400 pt-0.5">
+      <span className="text-slate-500">by:</span>
+      {admins.map((id, i) => (
+        <span
+          key={`${id}-${i}`}
+          className="px-1.5 py-0.5 rounded font-mono font-medium bg-slate-800 border border-slate-700 text-slate-300"
+        >
+          {id}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /* =====================================================
    AUTH HELPER & SHARED SELECT STYLES
 ===================================================== */
@@ -1131,23 +1150,7 @@ function SubjectSection({ onCountChange, refreshTrigger }: { onCountChange: (c: 
                           <p className="text-xs text-slate-400 leading-tight">
                             {s.full_name}
                           </p>
-                          {(() => {
-                            const admins = extractAdminUserids(s);
-                            if (admins.length === 0) return null;
-                            return (
-                              <div className="flex items-center gap-1 text-[10px] text-slate-400 pt-0.5">
-                                <span className="text-slate-500">by:</span>
-                                {admins.map((id, i) => (
-                                  <span
-                                    key={`${id}-${i}`}
-                                    className="px-1.5 py-0.5 rounded font-mono font-medium bg-slate-800 border border-slate-700 text-slate-300"
-                                  >
-                                    {id}
-                                  </span>
-                                ))}
-                              </div>
-                            );
-                          })()}
+                          <AdminUseridsBadge item={s} />
                         </div>
                       </td>
 
@@ -1441,7 +1444,8 @@ function ElectiveSection({ onCountChange, refreshTrigger }: { onCountChange: (c:
           : String(eg.branch_code || "").toLowerCase().includes(q)) ||
         (eg.subjects || []).some(
           s => s.short_name?.toLowerCase().includes(q) || s.full_name?.toLowerCase().includes(q)
-        )
+        ) ||
+        extractAdminUserids(eg).some(id => id.toLowerCase().includes(q))
     );
   }, [electives, search]);
 
@@ -1568,7 +1572,10 @@ function ElectiveSection({ onCountChange, refreshTrigger }: { onCountChange: (c:
                     {eg.short_name}
                   </td>
                   <td className="py-3.5 px-4 text-slate-300 font-medium">
-                    {eg.full_name}
+                    <div className="space-y-1">
+                      <p>{eg.full_name}</p>
+                      <AdminUseridsBadge item={eg} />
+                    </div>
                   </td>
                   <td className="py-3.5 px-4 font-mono font-semibold text-slate-300">
                     <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px]">
