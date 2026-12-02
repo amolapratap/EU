@@ -76,6 +76,7 @@ interface ElectiveGroup {
   code?: string | null;
   short_name: string;
   full_name: string;
+  description?: string | null;
   semester_code: string;
   branch_code: string | string[];
   subjects: ElectiveChild[];
@@ -1439,6 +1440,7 @@ function ElectiveSection({ onCountChange, refreshTrigger }: { onCountChange: (c:
         eg.code?.toLowerCase().includes(q) ||
         eg.short_name?.toLowerCase().includes(q) ||
         eg.full_name?.toLowerCase().includes(q) ||
+        eg.description?.toLowerCase().includes(q) ||
         (Array.isArray(eg.branch_code)
           ? eg.branch_code.some(b => b.toLowerCase().includes(q))
           : String(eg.branch_code || "").toLowerCase().includes(q)) ||
@@ -1572,8 +1574,13 @@ function ElectiveSection({ onCountChange, refreshTrigger }: { onCountChange: (c:
                     {eg.short_name}
                   </td>
                   <td className="py-3.5 px-4 text-slate-300 font-medium">
-                    <div className="space-y-1">
+                    <div className="space-y-1 max-w-xs">
                       <p>{eg.full_name}</p>
+                      {eg.description && (
+                        <p className="text-[11px] text-slate-400 font-normal leading-snug line-clamp-2" title={eg.description}>
+                          {eg.description}
+                        </p>
+                      )}
                       <AdminUseridsBadge item={eg} />
                     </div>
                   </td>
@@ -2470,6 +2477,7 @@ function ElectiveModal({
   const [shortName, setShortName] = useState(data?.short_name || "");
   const [fullName, setFullName] = useState(data?.full_name || "");
   const [code, setCode] = useState(data?.code || "");
+  const [description, setDescription] = useState(data?.description || "");
   const [subjects, setSubjects] = useState<ElectiveChild[]>(data?.subjects ? [...data.subjects] : []);
 
   const [availableSubjects, setAvailableSubjects] = useState<Subject[]>([]);
@@ -2554,6 +2562,7 @@ function ElectiveModal({
           code: code.trim() || null,
           short_name: shortName.trim(),
           full_name: fullName.trim(),
+          description: description.trim() || null,
           subjects: subjects.map(s => ({
             subject_id: s.subject_id,
             short_name: s.short_name,
@@ -2630,6 +2639,19 @@ function ElectiveModal({
               placeholder="e.g. Program Elective - I"
               value={fullName}
               onChange={e => setFullName(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-300 mb-1">
+              Description <span className="text-slate-500 font-normal">(Optional)</span>
+            </label>
+            <textarea
+              rows={2}
+              className="w-full bg-[#080D1A] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+              placeholder="e.g. Choose any one subject from this elective basket"
+              value={description}
+              onChange={e => setDescription(e.target.value)}
             />
           </div>
 

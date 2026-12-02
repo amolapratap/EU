@@ -16,6 +16,7 @@ class ElectiveGroupCreate(BaseModel):
     code: Optional[str] = Field(None, description="Optional elective code (e.g. 'PE-I')")
     short_name: str = Field(..., min_length=1, description="Short name of elective group (e.g. 'PE-I')")
     full_name: str = Field(..., min_length=1, description="Full name of elective group (e.g. 'Program Elective-I')")
+    description: Optional[str] = Field(None, description="Optional description or note for this elective group")
     subjects: List[ChildSubjectItem] = Field(..., description="List of child subjects in this elective group")
 
 
@@ -26,6 +27,7 @@ class ElectiveGroupUpdate(BaseModel):
     code: Optional[str] = None
     short_name: Optional[str] = None
     full_name: Optional[str] = None
+    description: Optional[str] = None
     subjects: Optional[List[ChildSubjectItem]] = None
 
 
@@ -44,6 +46,7 @@ class ElectiveGroupResponse(BaseModel):
     code: Optional[str] = None
     short_name: str
     full_name: str
+    description: Optional[str] = None
     subjects: List[ChildSubjectResponse]
 
     class Config:

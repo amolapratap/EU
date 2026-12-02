@@ -113,6 +113,7 @@ async def get_v2_subjects_ctrl(semester_code: Union[str, int], branch_code: str)
         
         eg["subjects"] = enriched_children
         eg["code"] = eg.get("code") or eg.get("short_name") or f"ELEC_{str(eg['_id'])}"
+        eg["description"] = eg.get("description")
         eg["subject_credit"] = eg_credit if eg_credit is not None else 3.0
         eg["subject_type"] = eg_type
         eg["max_marks"] = eg_max_marks
@@ -295,9 +296,12 @@ async def admin_create_elective(body: Any, admin: dict) -> Dict[str, Any]:
     if not full_name:
         raise HTTPException(status_code=400, detail="full_name is required")
 
-    # code is OPTIONAL
+    # code and description are OPTIONAL
     code_raw = data.get("code")
     code = str(code_raw).strip() if code_raw and str(code_raw).strip() else None
+
+    desc_raw = data.get("description")
+    description = str(desc_raw).strip() if desc_raw is not None and str(desc_raw).strip() else None
 
     # Validate child subjects
     validated_children = await _validate_child_subjects(data.get("subjects", []))
@@ -311,6 +315,7 @@ async def admin_create_elective(body: Any, admin: dict) -> Dict[str, Any]:
         "code": code,
         "short_name": short_name,
         "full_name": full_name,
+        "description": description,
         "subjects": validated_children,
         "created_at": now,
         "updated_at": now,
@@ -385,6 +390,10 @@ async def admin_update_elective(elective_id: str, body: Any, admin: dict) -> Dic
     if "code" in data:
         code_raw = data["code"]
         update_set["code"] = str(code_raw).strip() if code_raw and str(code_raw).strip() else None
+
+    if "description" in data:
+        desc_raw = data["description"]
+        update_set["description"] = str(desc_raw).strip() if desc_raw is not None and str(desc_raw).strip() else None
 
     if "subjects" in data:
         validated_children = await _validate_child_subjects(data["subjects"])
